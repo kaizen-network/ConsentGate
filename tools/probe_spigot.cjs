@@ -66,8 +66,10 @@ readline.createInterface({input: process.stdin}).on('line', line => {
   try {
     switch (command.do) {
       case 'click': click(command.action, command.values || 'byte', command.token); break;
+      // tick_end as a real client sends it every tick: Minecraft 26.3 and newer kick two moves without one in between.
       case 'move': client.write('position', {x: position.x + (command.dx || 0), y: position.y + (command.dy || 0),
-        z: position.z + (command.dz || 0), flags: {onGround: true, hasHorizontalCollision: false}}); report('moved', command); break;
+        z: position.z + (command.dz || 0), flags: {onGround: true, hasHorizontalCollision: false}}); client.write('tick_end', {});
+        report('moved', command); break;
       case 'chat': client._signedChat(command.text); report('chatted', command); break;
       // Movement keys, as a client sends them only with no screen open.
       case 'input': client.write('player_input', {inputs: {forward: !!command.forward, backward: false, left: false, right: false,
